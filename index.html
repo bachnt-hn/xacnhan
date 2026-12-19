@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Xác nhận nhận hàng</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body { margin: 0; font-family: "Be Vietnam Pro", -apple-system, "Segoe UI", Roboto, Arial, sans-serif; background: #f2f4f7; color: #1d2430; font-size: 15px; }
+  button { font-family: inherit; cursor: pointer; }
+  header { background: #1F4E79; color: #fff; padding: 16px 16px 14px; box-shadow: 0 2px 6px rgba(16,24,40,.18); }
+  header .in { max-width: 720px; margin: 0 auto; }
+  header h1 { margin: 0; font-size: 19px; font-weight: 700; }
+  header .sub { margin-top: 4px; font-size: 14px; opacity: .92; }
+  main { max-width: 720px; margin: 0 auto; padding: 12px; }
+  .note { background: #FFF6D6; border: 1px solid #F2C94C; border-left: 5px solid #E0A800; border-radius: 10px; padding: 11px 13px;
+    font-size: 14px; margin-bottom: 12px; line-height: 1.5; color: #3b3415;
+    box-shadow: 0 3px 8px rgba(16,24,40,.12), 0 1px 2px rgba(16,24,40,.08); }
+  .note b { color: #1d2430; font-weight: 700; }
+  .note .k-ok { color: #3F6B22; }
+  .note .k-no { color: #B00000; }
+  .note .k-send { color: #1F4E79; }
+  .note .k-opt { color: #6b6450; font-weight: 500; }
+  .note.err { background: #FDECEC; border-color: #F3B9B9; border-left-color: #C00000; color: #8A1023; }
+  .tools { display: flex; justify-content: space-between; align-items: center; margin: 6px 2px 12px; font-size: 14px; gap: 8px; }
+  .tools button { background: #fff; border: 1.5px solid #548235; color: #548235; border-radius: 999px; padding: 7px 14px; font-size: 13px; font-weight: 600;
+    box-shadow: 0 2px 5px rgba(16,24,40,.14), 0 1px 1px rgba(16,24,40,.08); }
+  .tools button:active { transform: translateY(1px); box-shadow: 0 1px 2px rgba(16,24,40,.12); }
+  .card { background: #fff; border-radius: 10px; padding: 12px; margin-bottom: 10px; border-left: 5px solid #c9ced6;
+    box-shadow: 0 2px 6px rgba(16,24,40,.08), 0 1px 2px rgba(16,24,40,.06); }
+  .card.ok { border-left-color: #548235; }
+  .card.no { border-left-color: #C00000; }
+  .row1 { display: flex; justify-content: space-between; gap: 10px; align-items: flex-start; }
+  .po { font-weight: 700; font-size: 15px; word-break: break-word; min-width: 0; }
+  .pn { white-space: nowrap; }
+  .so { font-weight: 500; color: #5a6270; font-size: 13.5px; }
+  .ds { font-weight: 700; white-space: nowrap; }
+  .meta { color: #5a6270; font-size: 13px; margin-top: 3px; }
+  .choices { display: flex; gap: 8px; margin-top: 10px; align-items: stretch; }
+  .choices .b { flex: 1; padding: 11px 4px; font-size: 15px; white-space: nowrap; border-radius: 12px; border: 1px solid #d3d8e0; border-bottom-color: #bfc6d1;
+    background: linear-gradient(180deg, #ffffff, #f6f7f9); color: #1d2430; font-weight: 500;
+    box-shadow: 0 2px 5px rgba(16,24,40,.14), 0 1px 1px rgba(16,24,40,.08); transition: transform .08s, box-shadow .12s; }
+  .choices .b:active, .ic:active { transform: translateY(1px); box-shadow: 0 1px 2px rgba(16,24,40,.12); }
+  .choices .b.sel-ok { background: linear-gradient(180deg, #5f9440, #4b7a2f); border-color: #4b7a2f; color: #fff; font-weight: 700;
+    box-shadow: 0 4px 10px rgba(84,130,53,.40), 0 1px 2px rgba(16,24,40,.10); }
+  .choices .b.sel-no { background: linear-gradient(180deg, #d61a1a, #b30000); border-color: #b30000; color: #fff; font-weight: 700;
+    box-shadow: 0 4px 10px rgba(192,0,0,.35), 0 1px 2px rgba(16,24,40,.10); }
+  .ic { flex: 0 0 46px; border-radius: 12px; border: 1px solid #d3d8e0; border-bottom-color: #bfc6d1; background: linear-gradient(180deg, #ffffff, #f6f7f9);
+    color: #1F4E79; display: flex; align-items: center; justify-content: center; padding: 0;
+    box-shadow: 0 2px 5px rgba(16,24,40,.14), 0 1px 1px rgba(16,24,40,.08); transition: transform .08s, box-shadow .12s; }
+  .ic.on { background: linear-gradient(180deg, #2a6294, #1F4E79); border-color: #1F4E79; color: #fff;
+    box-shadow: 0 4px 10px rgba(31,78,121,.38), 0 1px 2px rgba(16,24,40,.10); }
+  .ic svg { width: 21px; height: 21px; }
+  .nb { display: none; margin-top: 8px; }
+  .nb.open { display: block; }
+  .nb textarea { width: 100%; min-height: 46px; resize: vertical; padding: 9px 11px; font-size: 14px; border: 1px solid #c9ced6; border-radius: 10px;
+    font-family: inherit; color: #1d2430; box-shadow: inset 0 1px 2px rgba(16,24,40,.06); }
+  .nb textarea:focus { outline: none; border-color: #1F4E79; box-shadow: 0 0 0 3px rgba(31,78,121,.15); }
+  .bar { position: sticky; bottom: 0; background: #f2f4f7; padding: 10px 0 14px; }
+  #send { width: 100%; padding: 14px; font-size: 17px; font-weight: 700; color: #fff; border: 0; border-radius: 12px;
+    background: linear-gradient(180deg, #2a6294, #1F4E79); box-shadow: 0 5px 14px rgba(31,78,121,.35), 0 1px 2px rgba(16,24,40,.12); }
+  #send:active { transform: translateY(1px); }
+  #send:disabled { background: #9aa6b5; box-shadow: 0 2px 5px rgba(16,24,40,.12); }
+  #msg { text-align: center; font-size: 14px; margin-top: 8px; min-height: 18px; }
+  .done { color: #3F6B22; font-weight: 700; }
+  .err { color: #C00000; font-weight: 700; }
+  @media (max-width: 400px) { .choices .b { font-size: 14px; } }
+  @media (max-width: 380px) { .po, .ds { font-size: 14px; letter-spacing: -.2px; } .card { padding: 12px 10px; } .row1 { gap: 6px; } }
+  @media (max-width: 370px) { .choices .b .mk { display: none; } }
+</style>
+</head>
+<body>
+<header><div class="in"><h1>Xác nhận nhận hàng</h1><div class="sub" id="sub"></div></div></header>
+<main id="app"></main>
+<script>
+var API = 'https://script.google.com/macros/s/AKfycbxTTz_n7YJW3bwrDngjHHiI3IXYsYkUqnwOXW80i7QDVHolt4TNU55Kuhnpag0Tt87n/exec';
+var Q = new URLSearchParams(location.search);
+var DATA = { ok: false, msg: '' };
+var OK = 'Đã nhận hàng', NO = 'Chưa nhận hàng';
+var ICON_MSG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
+  '<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 4v-4h0A2.5 2.5 0 0 1 4 13.5z"/>' +
+  '<path d="M8 8h8M8 11.5h5"/></svg>';
+var app = document.getElementById('app');
+var draftKey = '';
+var sentOnce = false, saveTimer = null;
+
+function el(tag, cls, text) {
+  var e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text != null) e.textContent = text;
+  return e;
+}
+function fmtDate(s) {
+  var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(s || '');
+  return m ? m[3] + '/' + m[2] + '/' + m[1] : (s || '');
+}
+function fmtNum(n) {
+  var x = Math.round(Number(n) || 0), neg = x < 0;
+  return (neg ? '-' : '') + Math.abs(x).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+}
+function loadDraft() {
+  try { return JSON.parse(localStorage.getItem(draftKey) || 'null'); } catch (e) { return null; }
+}
+function saveDraft() {
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(function () {
+    try {
+      var d = {};
+      DATA.items.forEach(function (it) { if (it.status || it.note) d[it.po] = { s: it.status, n: it.note || '' }; });
+      localStorage.setItem(draftKey, JSON.stringify(d));
+    } catch (e) { /* trinh duyet khong cho luu: bo qua */ }
+  }, 400);
+}
+function clearDraft() { try { localStorage.removeItem(draftKey); } catch (e) {} }
+
+function render() {
+  if (!DATA.ok) { app.appendChild(el('div', 'note err', DATA.msg)); return; }
+  document.getElementById('sub').textContent = DATA.ch + (DATA.ten ? ' - ' + DATA.ten : '');
+  if (!DATA.items.length) { app.appendChild(el('div', 'note', 'Hiện không có đơn nào cần xác nhận. Cảm ơn anh/chị!')); return; }
+
+  // Sap theo ngay dat, roi ma PO
+  DATA.items.sort(function (a, b) {
+    var x = (a.ngay || '') + '|' + a.po, y = (b.ngay || '') + '|' + b.po;
+    return x < y ? -1 : x > y ? 1 : 0;
+  });
+  var hadServer = DATA.items.some(function (x) { return x.status; });
+  if (!hadServer) {
+    var d = loadDraft();
+    if (d) DATA.items.forEach(function (it) { if (d[it.po]) { it.status = d[it.po].s || ''; it.note = d[it.po].n || ''; } });
+  }
+
+  var guide = el('div', 'note');
+  guide.innerHTML = 'Anh/chị chọn <b class="k-ok">"Đã nhận hàng"</b> hoặc <b class="k-no">"Chưa nhận hàng"</b> cho <b>từng đơn PO</b>, ' +
+    'sau đó bấm <b class="k-send">"Gửi xác nhận"</b> ở cuối trang. Bấm <b>biểu tượng tin nhắn</b> nếu muốn ghi chú <span class="k-opt">(không bắt buộc)</span>.';
+  app.appendChild(guide);
+
+  var tools = el('div', 'tools');
+  tools.appendChild(el('span', null, DATA.items.length + ' đơn PO'));
+  var all = el('button', null, '✓ Chọn tất cả: Đã nhận hàng');
+  all.onclick = function () {
+    DATA.items.forEach(function (it) { if (!it.status) it.status = OK; });
+    refresh(); saveDraft();
+  };
+  tools.appendChild(all);
+  app.appendChild(tools);
+
+  DATA.items.forEach(function (it, i) {
+    var c = el('div', 'card'); it._card = c;
+    var r1 = el('div', 'row1');
+    var po = el('div', 'po');
+    po.appendChild(el('span', 'pn', (i + 1) + '. ' + it.po));
+    if (it.so) { po.appendChild(document.createTextNode(' ')); po.appendChild(el('span', 'so', '(SO: ' + it.so + ')')); }
+    r1.appendChild(po);
+    r1.appendChild(el('div', 'ds', fmtNum(it.ds) + ' đ'));
+    c.appendChild(r1);
+    c.appendChild(el('div', 'meta', 'Ngày đặt: ' + (fmtDate(it.ngay) || '(không rõ)')));
+
+    var ch = el('div', 'choices');
+    var b1 = el('button', 'b'), b2 = el('button', 'b');
+    b1.onclick = function () { it.status = it.status === OK ? '' : OK; refresh(); saveDraft(); };
+    b2.onclick = function () { it.status = it.status === NO ? '' : NO; refresh(); saveDraft(); };
+    var ic = el('button', 'ic'); ic.innerHTML = ICON_MSG; ic.title = 'Ghi chú (không bắt buộc)';
+    ch.appendChild(b1); ch.appendChild(b2); ch.appendChild(ic);
+    c.appendChild(ch);
+
+    var nb = el('div', 'nb');
+    var ta = el('textarea'); ta.placeholder = 'Ghi chú (không bắt buộc), ví dụ: giao thiếu 2 thùng...';
+    ta.maxLength = 300; ta.rows = 2; ta.value = it.note || '';
+    ta.oninput = function () { it.note = ta.value; refresh(); saveDraft(); };
+    nb.appendChild(ta);
+    c.appendChild(nb);
+    if (it.note) nb.classList.add('open');
+    ic.onclick = function () {
+      var open = !nb.classList.contains('open');
+      nb.classList.toggle('open', open);
+      if (open) ta.focus();
+      refresh();
+    };
+    it._b1 = b1; it._b2 = b2; it._ic = ic; it._nb = nb;
+    app.appendChild(c);
+  });
+
+  var bar = el('div', 'bar');
+  var send = el('button', null, 'Gửi xác nhận'); send.id = 'send';
+  send.onclick = submit;
+  bar.appendChild(send);
+  var msg = el('div'); msg.id = 'msg'; bar.appendChild(msg);
+  app.appendChild(bar);
+  if (hadServer) setMsg('Cửa hàng đã gửi xác nhận trước đó. Có thể sửa rồi bấm Gửi lại.', 'done');
+  refresh();
+}
+function setLabel(b, sel, mark, text) {
+  b.innerHTML = '';
+  if (sel) b.appendChild(el('span', 'mk', mark + ' '));
+  b.appendChild(document.createTextNode(text));
+}
+function refresh() {
+  var left = 0;
+  DATA.items.forEach(function (it) {
+    it._card.className = 'card' + (it.status === OK ? ' ok' : it.status === NO ? ' no' : '');
+    it._b1.className = 'b' + (it.status === OK ? ' sel-ok' : '');
+    it._b2.className = 'b' + (it.status === NO ? ' sel-no' : '');
+    setLabel(it._b1, it.status === OK, '✓', OK);
+    setLabel(it._b2, it.status === NO, '✕', NO);
+    it._ic.className = 'ic' + ((it.note || '').trim() || it._nb.classList.contains('open') ? ' on' : '');
+    if (!it.status) left++;
+  });
+  var btn = document.getElementById('send');
+  if (btn.dataset.busy) return;
+  btn.disabled = left > 0;
+  btn.textContent = left > 0 ? 'Còn ' + left + ' đơn chưa chọn' : (sentOnce ? 'Gửi lại (nếu cần sửa)' : 'Gửi xác nhận');
+}
+function setMsg(t, cls) { var m = document.getElementById('msg'); m.textContent = t; m.className = cls || ''; }
+function submit() {
+  var btn = document.getElementById('send');
+  btn.disabled = true; btn.dataset.busy = '1'; btn.textContent = 'Đang gửi...';
+  var answers = DATA.items.map(function (x) { return { po: x.po, status: x.status, note: (x.note || '').trim() }; });
+  fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ action: 'submit', ch: DATA.ch, t: DATA.token, answers: answers }) })
+    .then(function (res) { return res.json(); })
+    .then(function (r) {
+      delete btn.dataset.busy;
+      if (!r || !r.ok) throw new Error(r && r.msg ? r.msg : 'Không rõ lỗi');
+      sentOnce = true; clearDraft();
+      setMsg('Đã ghi nhận ' + r.n + ' đơn lúc ' + r.time + '. Cảm ơn anh/chị!', 'done');
+      refresh();
+    })
+    .catch(function (e) {
+      delete btn.dataset.busy;
+      setMsg('Gửi chưa được: ' + (e && e.message ? e.message : e) + '. Anh/chị bấm gửi lại.', 'err');
+      refresh();
+    });
+}
+function load(lan) {
+  app.textContent = '';
+  app.appendChild(el('div', 'note', 'Đang tải danh sách đơn...'));
+  fetch(API + '?action=data&ch=' + encodeURIComponent(Q.get('ch') || '') + '&t=' + encodeURIComponent(Q.get('t') || ''))
+    .then(function (res) { return res.json(); })
+    .then(function (d) {
+      DATA = d; draftKey = 'xn_' + (DATA.ch || '') + '_' + (DATA.batch || '');
+      app.textContent = ''; render();
+    })
+    .catch(function () {
+      if (lan < 2) { setTimeout(function () { load(lan + 1); }, 1500); return; }
+      app.textContent = '';
+      app.appendChild(el('div', 'note err', 'Chưa tải được danh sách đơn. Anh/chị kiểm tra mạng rồi tải lại trang.'));
+    });
+}
+load(0);
+</script>
+</body>
+</html>
